@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 
 import { TOKEN_SERVICE_NAME } from '@core/constants/service.constant';
+import { AUTH_COOKIE_MAX_AGE_MS, getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 import { ICustomLogger } from '@core/logger/interface/custom-logger.interface';
 import { ILoggerFactory, LOGGER_FACTORY } from '@core/logger/interface/logger-factory.interface';
 import { ITokenService } from '@modules/auth/services/interfaces/token-service.interface';
@@ -61,27 +62,15 @@ export class AuthMiddleware implements NestMiddleware {
         throw new UnauthorizedException(ErrorMessage.UNAUTHORIZED_ACCESS);
       }
 
-      const newAccessToken = this.tokenService.generateAccessToken(
-        rotated.payload.sub,
-        rotated.payload.email,
-        rotated.payload.type,
-      );
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
+      const newAccessToken = this.tokenService.generateAccessToken(rotated.payload.sub, rotated.payload.email, rotated.payload.type);
       res.cookie('access_token', newAccessToken, {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: SEVEN_DAYS_MS,
+        ...getAuthCookieOptions(),
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       });
 
       res.cookie('refresh_token', rotated.refreshToken, {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: SEVEN_DAYS_MS,
+        ...getAuthCookieOptions(),
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       });
 
       req.user = rotated.payload;
@@ -91,19 +80,9 @@ export class AuthMiddleware implements NestMiddleware {
       const isRevocation = refreshError instanceof UnauthorizedException;
 
       if (isRevocation) {
-        res.clearCookie('access_token', {
-          httpOnly: true,
-          secure: false,
-          sameSite: 'strict',
-          path: '/',
-        });
+        res.clearCookie('access_token', getAuthCookieOptions());
 
-        res.clearCookie('refresh_token', {
-          httpOnly: true,
-          secure: false,
-          sameSite: 'strict',
-          path: '/',
-        });
+        res.clearCookie('refresh_token', getAuthCookieOptions());
 
         this.logger.error('Refresh token flow failed:', refreshError instanceof Error ? refreshError.message : String(refreshError));
         throw new UnauthorizedException(ErrorMessage.UNAUTHORIZED_ACCESS);
