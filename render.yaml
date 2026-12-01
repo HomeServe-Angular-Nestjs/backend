@@ -18,19 +18,19 @@ services:
       - key: NODE_ENV
         value: production
       - key: FRONTEND_URL
-        value: https://homeserve.msajid.space
+        value: https://main.d1fgz8w9qpwkbs.amplifyapp.com
       - key: BACKEND_URL
-        value: https://api.homeserve.msajid.space
+        value: https://16-176-76-197.sslip.io
       - key: ALLOWED_URLS
-        value: http://localhost:4200,https://homeserve.msajid.space
+        value: http://localhost:4200,https://main.d1fgz8w9qpwkbs.amplifyapp.com
       - key: VERIFICATION_LINK
-        value: https://api.homeserve.msajid.space/api/verify_email
+        value: https://16-176-76-197.sslip.io/api/verify_email
       - key: JWT_ACCESS_EXPIRES_IN
         value: 15m
       - key: JWT_REFRESH_EXPIRES_IN
         value: 7d
       - key: GOOGLE_CALLBACK_URL
-        value: https://api.homeserve.msajid.space/api/login/google/redirect
+        value: https://16-176-76-197.sslip.io/api/login/google/redirect
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT

@@ -1,4 +1,5 @@
 import { MESSAGE_SERVICE_NAME, TOKEN_SERVICE_NAME } from '@/core/constants/service.constant';
+import { getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 import { ErrorCodes, ErrorMessage } from '@/core/enum/error.enum';
 import { CallOrChatAccessGuard } from '@core/guards/call-or-chat-access.guard';
 import { ICustomLogger } from '@core/logger/interface/custom-logger.interface';
@@ -39,10 +40,7 @@ export class MessagesController {
     const newAccessToken = this._tokenService.generateAccessToken(user.sub, user.email, user.type);
 
     res.cookie('access_token', newAccessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      path: '/',
+      ...getAuthCookieOptions(),
     });
 
     return res.json({ success: true });

@@ -24,6 +24,7 @@ import { ConfigService } from '@nestjs/config';
 import { RedisIoAdapter } from '@configs/redis/redis-io-adaptor';
 import passport from 'passport';
 import { GlobalExceptionFilter } from '@core/exception-filters/global-exception.filter';
+import { AUTH_COOKIE_MAX_AGE_MS, getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 
 async function bootstrap() {
   if (process.argv.includes('seed:admin')) {
@@ -66,6 +67,8 @@ async function bootstrap() {
   const redisClient = app.get(REDIS_CLIENT);
   const RedisStore = connectRedis(session);
 
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
   app.use(
     session({
       store: new RedisStore({ client: redisClient }),
@@ -73,10 +76,8 @@ async function bootstrap() {
       resave: false,
       saveUninitialized: false,
       cookie: {
-        secure: false,
-        httpOnly: true,
-        sameSite: 'none',
-        maxAge: 1000 * 60 * 60 * 24 * 7,
+        ...getAuthCookieOptions(),
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       },
     }),
   );

@@ -1,4 +1,5 @@
 import { NOTIFICATION_SERVICE_NAME, TOKEN_SERVICE_NAME } from '@core/constants/service.constant';
+import { getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 import { User } from '@core/decorators/extract-user.decorator';
 import { INotification } from '@core/entities/interfaces/notification.entity.interface';
 import { ErrorCodes, ErrorMessage } from '@core/enum/error.enum';
@@ -41,10 +42,7 @@ export class NotificationController {
     const newAccessToken = this._tokenService.generateAccessToken(user.sub, user.email, user.type);
 
     res.cookie('access_token', newAccessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      path: '/',
+      ...getAuthCookieOptions(),
     });
 
     return res.json({ success: true });

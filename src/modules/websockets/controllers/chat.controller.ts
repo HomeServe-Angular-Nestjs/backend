@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 
 import { CHAT_SOCKET_SERVICE_NAME, TOKEN_SERVICE_NAME } from '@/core/constants/service.constant';
+import { getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 import { IChatData, IParticipant } from '@/core/entities/interfaces/chat.entity.interface';
 import { ErrorCodes, ErrorMessage } from '@/core/enum/error.enum';
 import { IPayload } from '@/core/misc/payload.interface';
@@ -43,10 +44,7 @@ export class ChatController {
     const newAccessToken = this._tokenService.generateAccessToken(user.sub, user.email, user.type);
 
     res.cookie('access_token', newAccessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      path: '/',
+      ...getAuthCookieOptions(),
     });
 
     return res.json({ success: true });

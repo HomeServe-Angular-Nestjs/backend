@@ -17,6 +17,7 @@ import {
 import { Request, Response } from 'express';
 
 import { LOGIN_SERVICE_INTERFACE_NAME, TOKEN_SERVICE_NAME } from '@core/constants/service.constant';
+import { AUTH_COOKIE_MAX_AGE_MS, getAuthCookieOptions } from '@core/constants/auth-cookie.constant';
 import { IUser } from '@core/entities/interfaces/user.entity.interface';
 import { ErrorCodes, ErrorMessage } from '@core/enum/error.enum';
 import { ICustomLogger } from '@core/logger/interface/custom-logger.interface';
@@ -59,22 +60,14 @@ export class LoginController {
       throw new UnauthorizedException('Refresh token is missing');
     }
 
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
     response.cookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: SEVEN_DAYS_MS,
+      ...getAuthCookieOptions(),
+      maxAge: AUTH_COOKIE_MAX_AGE_MS,
     });
 
     response.cookie('refresh_token', refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: SEVEN_DAYS_MS,
+      ...getAuthCookieOptions(),
+      maxAge: AUTH_COOKIE_MAX_AGE_MS,
     });
 
     return { email: user.email, id: user.id, type: user.type };
@@ -146,22 +139,14 @@ export class LoginController {
         throw new NotFoundException('Refresh token is missing');
       }
 
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
       res.cookie('access_token', accessToken, {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: SEVEN_DAYS_MS,
+        ...getAuthCookieOptions(),
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       });
 
       res.cookie('refresh_token', refreshToken, {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: SEVEN_DAYS_MS,
+        ...getAuthCookieOptions(),
+        maxAge: AUTH_COOKIE_MAX_AGE_MS,
       });
 
       const frontendUrl =
@@ -192,19 +177,9 @@ export class LoginController {
         }
       }
 
-      res.clearCookie('access_token', {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-      });
+      res.clearCookie('access_token', getAuthCookieOptions());
 
-      res.clearCookie('refresh_token', {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'strict',
-        path: '/',
-      });
+      res.clearCookie('refresh_token', getAuthCookieOptions());
 
       return res.status(200).json(prepareResponse(true, 'Successful logout'));
     } catch (err) {
