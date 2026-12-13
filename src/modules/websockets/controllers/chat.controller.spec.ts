@@ -41,6 +41,6 @@ describe('ChatController access token refresh', () => {
       user.type,
     );
     expect(tokenService.validateRefreshToken).not.toHaveBeenCalled();
-    expect(response.json).toHaveBeenCalledWith({ success: true });
+    expect(response.json).toHaveBeenCalledWith({ success: true, token: 'new-access-token' });
   });
 });
