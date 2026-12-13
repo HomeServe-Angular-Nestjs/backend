@@ -14,10 +14,11 @@ import { NotificationGateway } from '@modules/websockets/namespaces/notification
 import { ReservationGateway } from '@modules/websockets/namespaces/reservation.gateway';
 import { VideoCallGateway } from '@modules/websockets/namespaces/video-call.gateway';
 import { VideoCallController } from '@modules/websockets/controllers/video-call.controller';
+import { ReservationController } from '@modules/websockets/controllers/reservation.controller';
 
 @Module({
   imports: [JwtConfigModule, SharedModule, CloudinaryModule.registerAsync()],
-  controllers: [ChatController, MessagesController, NotificationController, VideoCallController],
+  controllers: [ChatController, MessagesController, NotificationController, VideoCallController, ReservationController],
   providers: [
     ChatGateway,
     NotificationGateway,
@@ -29,4 +30,4 @@ import { VideoCallController } from '@modules/websockets/controllers/video-call.
   ],
   exports: [NotificationGateway, ...socketServiceProviders],
 })
-export class WebSocketModule {}
+export class WebSocketModule { }
