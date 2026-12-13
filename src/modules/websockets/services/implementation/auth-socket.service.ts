@@ -23,7 +23,12 @@ export class AuthSocketService implements IAuthSocketService {
     this.logger = this._loggerFactory.createLogger(AuthSocketService.name);
   }
 
-  private _extractTokenFromCookie(client: Socket): string {
+  private _extractToken(client: Socket): string {
+    const authToken = client.handshake.auth?.token;
+    if (typeof authToken === 'string' && authToken.trim().length > 0) {
+      return authToken;
+    }
+
     const cookies = client.handshake.headers.cookie;
     if (!cookies) throw new UnauthorizedException(ErrorMessage.UNAUTHORIZED_ACCESS);
 
@@ -37,7 +42,7 @@ export class AuthSocketService implements IAuthSocketService {
   }
 
   async validateToken(client: Socket): Promise<IPayload> {
-    const accessToken = this._extractTokenFromCookie(client);
+    const accessToken = this._extractToken(client);
 
     try {
       const user = await this._tokenService.validateAccessToken(accessToken);
@@ -49,7 +54,7 @@ export class AuthSocketService implements IAuthSocketService {
       }
 
       return user;
-    } catch (accessError) {
+    } catch {
       throw new UnauthorizedException({
         code: ErrorCodes.UNAUTHORIZED_ACCESS,
         message: ErrorMessage.UNAUTHORIZED_ACCESS,

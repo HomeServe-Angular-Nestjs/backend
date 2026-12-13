@@ -27,7 +27,7 @@ export class MessagesController {
   }
 
   @Post('new_access_token')
-  async newAccessToken(@Req() req: Request, @Res() res: Response) {
+  newAccessToken(@Req() req: Request, @Res() res: Response) {
     this.logger.log('[Socket] Generating new access token...');
     const user = req.user as IPayload | undefined;
     if (!user?.sub || !user.email || !user.type) {
@@ -43,7 +43,7 @@ export class MessagesController {
       ...getAuthCookieOptions(),
     });
 
-    return res.json({ success: true });
+    return res.json({ success: true, token: newAccessToken });
   }
 
   @Get('')

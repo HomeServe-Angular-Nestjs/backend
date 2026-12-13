@@ -9,7 +9,7 @@ import { IPayload } from '@core/misc/payload.interface';
 import { IResponse } from '@core/misc/response.util';
 import { ITokenService } from '@modules/auth/services/interfaces/token-service.interface';
 import { INotificationService } from '@modules/websockets/services/interface/notification-service.interface';
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Controller, Delete, Get, Inject, Param, Patch, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { NotificationQueryDto } from '@modules/websockets/dto/notification.dto';
 
@@ -29,7 +29,7 @@ export class NotificationController {
   }
 
   @Post('new_access_token')
-  async newAccessToken(@Req() req: Request, @Res() res: Response) {
+  newAccessToken(@Req() req: Request, @Res() res: Response) {
     this.logger.log('[Socket] Generating new access token...');
     const user = req.user as IPayload | undefined;
     if (!user?.sub || !user.email || !user.type) {
@@ -45,7 +45,7 @@ export class NotificationController {
       ...getAuthCookieOptions(),
     });
 
-    return res.json({ success: true });
+    return res.json({ success: true, token: newAccessToken });
   }
 
   @Get()

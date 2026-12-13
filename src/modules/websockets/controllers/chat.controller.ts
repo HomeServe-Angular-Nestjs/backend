@@ -11,7 +11,7 @@ import { ICustomLogger } from '@core/logger/interface/custom-logger.interface';
 import { ILoggerFactory, LOGGER_FACTORY } from '@core/logger/interface/logger-factory.interface';
 import { GetChatDto } from '@modules/websockets/dto/chat.dto';
 import { IChatSocketService } from '@modules/websockets/services/interface/chat-socket-service.interface';
-import { Controller, Get, Inject, InternalServerErrorException, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Controller, Get, Inject, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { ITokenService } from '@modules/auth/services/interfaces/token-service.interface';
 import { UserType } from '@core/entities/interfaces/user.entity.interface';
 
@@ -31,7 +31,7 @@ export class ChatController {
   }
 
   @Post('new_access_token')
-  async newAccessToken(@Req() req: Request, @Res() res: Response) {
+  newAccessToken(@Req() req: Request, @Res() res: Response) {
     this.logger.log('[Socket] Generating new access token...');
     const user = req.user as IPayload | undefined;
     if (!user?.sub || !user.email || !user.type) {
@@ -47,7 +47,7 @@ export class ChatController {
       ...getAuthCookieOptions(),
     });
 
-    return res.json({ success: true });
+    return res.json({ success: true, token: newAccessToken });
   }
 
   @Get('all')
